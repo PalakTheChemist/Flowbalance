@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FlowBalance by yours truly, Palak Debnath</title>
+  <meta name="author" content="Palak Debnath">
+  <meta name="description" content="Draw process flowcharts and solve material balances for reactive and non-reactive systems: extent of reaction, molecular and atomic species balances, degree-of-freedom analysis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='10' height='20' rx='5' fill='none' stroke='%231F6F8B' stroke-width='2.5'/%3E%3Cpath d='M13 16h8m0 0-3-3m3 3-3 3M21 10h8M21 22h8' stroke='%2318242F' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="FlowBalance">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="6" width="10" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.4" class="brand-vessel"/><path d="M13 16h8m0 0-3-3m3 3-3 3M21 10h8M21 22h8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span class="brand-text"><span class="brand-name">FlowBalance</span><span class="byline">by yours truly, Palak Debnath</span></span>
+    </a>
+    <button id="projectBtn" class="project-btn" title="Switch problem, start a new one or open an example">
+      <span class="pb-label">Problems</span><span id="projectName" class="pb-name"></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+    </button>
+    <span id="systemBadge" class="sys-badge"></span>
+    <label id="methodWrap" class="hdr-field"><span>Method</span><select id="methodSelect"></select></label>
+    <label class="hdr-field"><span>Units</span><select id="flowUnitSelect"></select></label>
+    <span class="hdr-spacer"></span>
+    <button id="statusChip" class="status-chip idle" title="Open the degree-of-freedom analysis"></button>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="active" data-view="flowchart" role="tab" aria-selected="true">Flowchart</button>
+    <button data-view="components" role="tab">Components</button>
+    <button data-view="reactions" role="tab">Reactions</button>
+    <button data-view="equations" role="tab">Equations</button>
+    <button data-view="results" role="tab">Results</button>
+    <button data-view="analysis" role="tab">Analysis</button>
+    <button data-view="help" role="tab">Help</button>
+  </nav>
+
+  <main>
+    <section id="view-flowchart" class="view active">
+      <aside id="palette" class="palette" aria-label="Units"></aside>
+      <button id="paletteClose" class="icon-btn palette-close" aria-label="Close unit list">×</button>
+      <div id="canvasWrap" class="canvas-wrap">
+        <svg id="canvas" class="canvas" role="application" aria-label="Flowchart"></svg>
+        <div id="canvasToolbar" class="canvas-toolbar">
+          <button class="tool mobile-only" data-tool="palette">+ Add unit</button>
+          <button class="tool" data-tool="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3 2 6l3 3M2 6h7.5a4 4 0 0 1 0 8H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button class="tool" data-tool="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m11 3 3 3-3 3m3-3H6.5a4 4 0 0 0 0 8H10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <span class="tool-sep"></span>
+          <button class="tool" data-tool="connect" aria-pressed="false" title="Tap two units to connect them">Connect</button>
+          <button class="tool" data-tool="dof" title="Show degrees of freedom on each unit">DOF</button>
+          <button class="tool" data-tool="basis" id="basisTool" title="Show molar or mass totals on the streams">mol</button>
+          <button class="tool" data-tool="delete" title="Delete selected (Del)" aria-label="Delete selected"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <span class="tool-sep"></span>
+          <button class="tool" data-tool="zoomout" aria-label="Zoom out">−</button>
+          <button class="tool" data-tool="zoomin" aria-label="Zoom in">+</button>
+          <button class="tool" data-tool="fit" title="Fit flowchart to screen">Fit</button>
+          <button class="tool" data-tool="tidy" title="Rearrange units left to right so streams don't cross (undo with Ctrl+Z)">Tidy</button>
+          <button class="tool mobile-only" data-tool="details">Details</button>
+        </div>
+        <div id="canvasEmpty" class="canvas-empty" hidden>
+          <p><strong>Empty flowchart.</strong> Pick a Feed, some process units and a Product from the left, then drag between their dots to draw streams.</p>
+        </div>
+        <p id="canvasHint" class="canvas-hint"></p>
+      </div>
+      <aside id="inspector" class="inspector" aria-label="Details">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <div id="inspectorBody"></div>
+      </aside>
+    </section>
+    <section id="view-components" class="view page"></section>
+    <section id="view-reactions" class="view page"></section>
+    <section id="view-equations" class="view page"></section>
+    <section id="view-results" class="view page"></section>
+    <section id="view-analysis" class="view page"></section>
+    <section id="view-help" class="view page"></section>
+  </main>
+
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/chem.js"></script>
+  <script src="js/expr.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
